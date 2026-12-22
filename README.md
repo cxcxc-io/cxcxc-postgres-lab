@@ -1,6 +1,6 @@
 # cxcxc-postgres-lab
 
-雲育鏈「網站資料管理的主流路線-PostgreSQL｜跟著打」課程的練習環境。
+雲育鏈「雲端必備技能 - 資料庫維運的主流路線-PostgreSQL」課程的練習環境。
 
 這門課用 docker compose 把 PostgreSQL 開起來，從建表、權限、索引、備份還原，一路做到資料庫停掉會自動告警。
 
