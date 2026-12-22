@@ -1,0 +1,63 @@
+# 這組服務的專案名稱：網路、資料卷名稱都會帶 cxcxc
+name: cxcxc
+
+services:
+  # 評論系統的資料庫
+  cxcxc-db:
+    container_name: cxcxc-db
+    image: postgres:18.7
+    command: postgres -c shared_preload_libraries=pg_stat_statements   # 開機就載入查詢統計
+    environment:
+      POSTGRES_DB: reviews                         # 第一次開起來時，自動建立這個資料庫
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}      # 密碼從 .env 讀，不寫死在這裡
+    volumes:
+      - db-data:/var/lib/postgresql                # 資料放在資料卷，容器刪掉資料還在
+      - ./seed:/seed:ro                            # 產生練習資料的 SQL
+      - ./bench:/bench:ro                          # 壓測用的查詢
+      - ./backup:/backup                           # 備份檔放這裡
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reviews"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # 網頁版的資料庫 client
+  cxcxc-pgadmin:
+    container_name: cxcxc-pgadmin
+    image: dpage/pgadmin4:9.20
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@cxcxc.io        # 映像檔規定要填，免登入時用不到
+      PGADMIN_DEFAULT_PASSWORD: not-used
+      PGADMIN_CONFIG_SERVER_MODE: "False"          # 練習環境免登入，打開就能用
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PGADMIN_CONFIG_PROXY_X_HOST_COUNT: "1"       # Codespaces 會轉送網址，少了這行畫面會空白
+    ports:
+      - "8080:80"
+    depends_on:
+      cxcxc-db:
+        condition: service_healthy
+
+  # 狀態輸出服務：讀 PostgreSQL 的監控資料，轉成 Prometheus 讀得懂的格式
+  cxcxc-db-exporter:
+    container_name: cxcxc-db-exporter
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    command: --datasource.uri=cxcxc-db:5432/reviews?sslmode=disable
+    environment:
+      DATA_SOURCE_USER: cxcxc_monitor
+      DATA_SOURCE_PASS: ${MONITOR_PASSWORD}
+    ports:
+      - "9187:9187"
+    depends_on:
+      - cxcxc-db
+
+  # 定時去拿狀態、判斷要不要告警
+  cxcxc-prometheus:
+    container_name: cxcxc-prometheus
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+
+volumes:
+  db-data:

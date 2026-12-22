@@ -1,0 +1,6 @@
+# 密碼不進 Git
+.env
+
+# 備份檔裡有評論資料和帳號密碼，不進 Git
+backup/*
+!backup/.gitkeep

@@ -1,0 +1,8 @@
+groups:
+  - name: cxcxc-db
+    rules:
+      - alert: CxcxcDbDown
+        expr: pg_up == 0
+        for: 30s
+        annotations:
+          summary: cxcxc-db 資料庫連不上

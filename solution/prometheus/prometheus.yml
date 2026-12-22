@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+rule_files:
+  - alert-rules.yml
+scrape_configs:
+  - job_name: cxcxc-db
+    static_configs:
+      - targets: ["cxcxc-db-exporter:9187"]
