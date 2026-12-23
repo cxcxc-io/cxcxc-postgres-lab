@@ -1,0 +1,11 @@
+  cxcxc-db-exporter:
+    container_name: cxcxc-db-exporter
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    command: --datasource.uri=cxcxc-db:5432/reviews?sslmode=disable
+    environment:
+      DATA_SOURCE_USER: cxcxc_monitor
+      DATA_SOURCE_PASS: ${MONITOR_PASSWORD}
+    ports:
+      - "9187:9187"
+    depends_on:
+      - cxcxc-db

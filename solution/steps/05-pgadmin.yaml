@@ -1,0 +1,14 @@
+  cxcxc-pgadmin:
+    container_name: cxcxc-pgadmin
+    image: dpage/pgadmin4:9.20
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@cxcxc.io
+      PGADMIN_DEFAULT_PASSWORD: not-used
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PGADMIN_CONFIG_PROXY_X_HOST_COUNT: "1"
+    ports:
+      - "8080:80"
+    depends_on:
+      cxcxc-db:
+        condition: service_healthy

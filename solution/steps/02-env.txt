@@ -1,0 +1,2 @@
+# 練習用密碼，只在這個練習環境使用
+POSTGRES_PASSWORD=cxcxc-practice-1
